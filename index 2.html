@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027 · 每日暴躁小提示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-fallback-dark: #141418;
+      --bg-fallback-light: #f2f6fb;
+      --text-dark: #ffffff;
+      --sub-dark: rgba(245, 245, 250, 0.78);
+      --text-light: #22304a;
+      --sub-light: rgba(46, 66, 98, 0.75);
+      --glass-dark: rgba(20, 20, 26, 0.42);
+      --glass-light: rgba(255, 255, 255, 0.62);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(20px, 4vw, 40px);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    .app.theme-dark {
+      background-color: var(--bg-fallback-dark);
+      color: var(--text-dark);
+    }
+
+    .app.theme-light {
+      background-color: var(--bg-fallback-light);
+      color: var(--text-light);
+    }
+
+    /* Momentum 風格漸層遮罩 */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: background 0.4s ease;
+    }
+
+    .theme-dark .scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(0, 0, 0, 0.08) 38%,
+        rgba(0, 0, 0, 0.48) 68%,
+        rgba(0, 0, 0, 0.86) 100%
+      );
+    }
+
+    .theme-light .scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.12) 38%,
+        rgba(255, 255, 255, 0.58) 68%,
+        rgba(255, 255, 255, 0.90) 100%
+      );
+    }
+
+    .layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 頂部：標籤 + 時鐘 + 操作列 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tag {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.88;
+    }
+
+    .date-line {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .theme-dark .date-line,
+    .theme-dark .footer-note {
+      color: var(--sub-dark);
+    }
+
+    .theme-light .date-line,
+    .theme-light .footer-note {
+      color: var(--sub-light);
+    }
+
+    .clock {
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.92;
+    }
+
+    /* 中央留白（展示背景主體） */
+    .spacer {
+      flex: 1;
+    }
+
+    /* 底部：金句 + 控制列 */
+    footer {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .quote-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quote {
+      font-size: clamp(20px, 3.2vw, 34px);
+      font-weight: 700;
+      line-height: 1.48;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-light .quote {
+      text-shadow: none;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      font-style: italic;
+      letter-spacing: 0.06em;
+    }
+
+    /* 毛玻璃控制按鈕列 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--glass-dark);
+      color: #fff;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-light button {
+      border-color: rgba(34, 48, 74, 0.18);
+      background: var(--glass-light);
+      color: var(--text-light);
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 10;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 20px 18px 28px;
+      }
+      .quote {
+        font-size: 20px;
+        line-height: 1.5;
+      }
+      .clock {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app theme-dark">
+    <div class="scrim"></div>
+
+    <header class="layer">
+      <div class="meta">
+        <div id="tag" class="tag">2027 · 每日暴躁小提示</div>
+        <div id="dateLine" class="date-line">01/01 · FRI</div>
+      </div>
+      <div id="clock" class="clock">00:00</div>
+    </header>
+
+    <div class="spacer"></div>
+
+    <footer class="layer">
+      <div class="quote-box">
+        <p id="quote" class="quote">載入今日金句中...</p>
+        <div class="footer-note">— 每日消極正能量 · 2027</div>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" type="button">← 前一天</button>
+        <button id="todayBtn" type="button">今天</button>
+        <button id="nextBtn" type="button">後一天 →</button>
+        <button id="randomBtn" type="button">🎲 隨機</button>
+        <button id="themeBtn" type="button">◐ 切換遮罩</button>
+        <button id="copyBtn" type="button">複製金句</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast">已複製到剪貼簿</div>
+
+  <script>
+    // ==================== 設定區 ====================
+    // 與 index.html 放在同一個 GitHub repo 時，直接用相對路徑 "./quotes_2027.json" 即可
+    const JSON_URL = "./quotes_2027.json";
+
+    // 本機開啟或尚未上傳 JSON 時的內建預設範例
+    const FALLBACK_DATA = [
+      {
+        date: "2026-12-29",
+        tag: "12/29 · 倒數清算",
+        quote: "2026年只剩最後三天了，我一直在反省自己是不是脾氣太差。後來發現不是，只是你們真的太欠罵了。",
+        bg: "",
+        theme: "dark"
+      },
+      {
+        date: "2027-01-02",
+        tag: "01/02 · 新年禮儀",
+        quote: "新的一年，如果我有什麼讓你討厭的地方，麻煩請你自己克服，謝謝。",
+        bg: "",
+        theme: "light"
+      },
+      {
+        date: "2027-01-03",
+        tag: "01/03 · 微笑宣言",
+        quote: "2027年我給自己立了個目標：每天都要保持微笑。這樣我打人的時候，畫面會比較和諧。",
+        bg: "",
+        theme: "dark"
+      }
+    ];
+
+    // ==================== 狀態管理 ====================
+    let quotes = [];
+    let currentIndex = 0;
+
+    const appEl = document.getElementById("app");
+    const tagEl = document.getElementById("tag");
+    const dateLineEl = document.getElementById("dateLine");
+    const quoteEl = document.getElementById("quote");
+    const clockEl = document.getElementById("clock");
+    const toastEl = document.getElementById("toast");
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      clockEl.textContent = `${hh}:${mm}`;
+    }
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      return `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")} · ${weekdays[dt.getDay()]}`;
+    }
+
+    function applyTheme(theme) {
+      appEl.classList.remove("theme-dark", "theme-light");
+      appEl.classList.add(theme === "light" ? "theme-light" : "theme-dark");
+    }
+
+    function render(index) {
+      if (!quotes.length) return;
+      currentIndex = (index + quotes.length) % quotes.length;
+      const entry = quotes[currentIndex];
+
+      tagEl.textContent = entry.tag || "2027 · 每日暴躁小提示";
+      dateLineEl.textContent = entry.date ? formatDisplayDate(entry.date) : "";
+      quoteEl.textContent = entry.quote || "";
+
+      applyTheme(entry.theme || "dark");
+
+      if (entry.bg) {
+        appEl.style.backgroundImage = `url('${entry.bg}')`;
+      } else {
+        appEl.style.backgroundImage = "none";
+      }
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    async function init() {
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      try {
+        const res = await fetch(JSON_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        quotes = Array.isArray(data) && data.length ? data : FALLBACK_DATA;
+      } catch (err) {
+        console.warn("讀取 JSON 失敗，改用內建範例：", err);
+        quotes = FALLBACK_DATA;
+      }
+
+      const todayKey = formatDateKey(new Date());
+      const todayIdx = quotes.findIndex((item) => item.date === todayKey);
+      render(todayIdx >= 0 ? todayIdx : 0);
+    }
+
+    // ==================== 按鈕事件 ====================
+    document.getElementById("prevBtn").addEventListener("click", () => render(currentIndex - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => render(currentIndex + 1));
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const todayKey = formatDateKey(new Date());
+      const todayIdx = quotes.findIndex((item) => item.date === todayKey);
+      render(todayIdx >= 0 ? todayIdx : 0);
+    });
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const rand = Math.floor(Math.random() * quotes.length);
+      render(rand);
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const isDark = appEl.classList.contains("theme-dark");
+      applyTheme(isDark ? "light" : "dark");
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(quoteEl.textContent);
+        showToast("已複製金句");
+      } catch {
+        showToast("複製失敗，請手動選取");
+      }
+    });
+
+    // 支援鍵盤左右鍵切換
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") render(currentIndex - 1);
+      if (e.key === "ArrowRight") render(currentIndex + 1);
+    });
+
+    init();
+  </script>
+</body>
+</html>
